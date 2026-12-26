@@ -1,11 +1,22 @@
 // Shared headless-Chrome DevTools helper. No external dependencies: Node's
 // built-in WebSocket talks to Chrome directly.
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+const isWindows = process.platform === 'win32'
 
-export async function withPage(url, { width = 390, height = 844, port = 9340 } = {}, fn) {
+export async function withPage(
+  url,
+  { width = 390, height = 844, port = 9340, mobile = true, deviceScaleFactor = 2 } = {},
+  fn
+) {
+  // Use an isolated profile so Chrome never hands the launch off to an already
+  // running browser window (which would leave the debugging port closed).
+  const profileDir = mkdtempSync(join(tmpdir(), 'portfolio-cdp-'))
   const chrome = spawn(
     CHROME,
     [
@@ -13,6 +24,9 @@ export async function withPage(url, { width = 390, height = 844, port = 9340 } =
       '--disable-gpu',
       '--no-sandbox',
       '--hide-scrollbars',
+      '--no-first-run',
+      '--no-default-browser-check',
+      `--user-data-dir=${profileDir}`,
       `--remote-debugging-port=${port}`,
       'about:blank',
     ],
@@ -20,8 +34,16 @@ export async function withPage(url, { width = 390, height = 844, port = 9340 } =
   )
 
   const kill = () => {
+    process.off('exit', kill)
     try {
-      chrome.kill()
+      if (isWindows && chrome.pid) {
+        spawnSync('taskkill', ['/pid', String(chrome.pid), '/T', '/F'], { stdio: 'ignore' })
+      } else {
+        chrome.kill()
+      }
+    } catch {}
+    try {
+      rmSync(profileDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 150 })
     } catch {}
   }
   process.on('exit', kill)
@@ -89,8 +111,8 @@ export async function withPage(url, { width = 390, height = 844, port = 9340 } =
   await send('Emulation.setDeviceMetricsOverride', {
     width,
     height,
-    deviceScaleFactor: 2,
-    mobile: true,
+    deviceScaleFactor,
+    mobile,
   })
 
   const loaded = once('Page.loadEventFired')

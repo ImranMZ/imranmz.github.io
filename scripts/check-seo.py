@@ -6,6 +6,7 @@ Run from the repository root after `npm run build`:
 """
 
 import json
+import os
 import re
 import sys
 
@@ -62,16 +63,32 @@ check(bool(wa), f'WhatsApp link is present ({wa.group(1) if wa else "MISSING"})'
 check('https://www.linkedin.com/in/imran-mazhar-a8a514407' in html, 'LinkedIn link is visible on the page')
 check('mailto:heyimran.pdf@gmail.com' in html, 'email link is present')
 
-visible_projects = ['Virtual Museum', 'SafeSafar', 'SafePath Pakistan']
-hidden_projects = ['MUST Portal Redesign', 'Web Counter Monitor', 'JobHive AI', 'Student Record System']
+visible_projects = ['Virtual Museum', 'SafeSafar']
+hidden_projects = [
+    'SafePath Pakistan',
+    'MUST Portal Redesign',
+    'Web Counter Monitor',
+    'JobHive AI',
+    'Student Record System',
+]
 
 for name in visible_projects:
     check(name in html, f'live project shown: {name}')
 for name in hidden_projects:
-    check(name not in html, f'draft project hidden: {name}')
+    check(name not in html, f'hidden project absent: {name}')
 
-for url in ['https://virtual-museum-pk.vercel.app', 'https://safesafar-pk.vercel.app', 'https://safepath-weld-nu.vercel.app']:
+check('safepath' not in html.lower(), 'no lingering SafePath links or references')
+
+for url in ['https://virtual-museum-pk.vercel.app', 'https://safesafar-pk.vercel.app']:
     check(f'href="{url}"' in html, f'live demo link present: {url}')
+
+for shot in ['/projects/virtual-museum.jpg', '/projects/safesafar.jpg']:
+    check(f'src="{shot}"' in html, f'project screenshot referenced: {shot}')
+    path = shot.lstrip('/')
+    check(
+        os.path.isfile(f'dist/{path}') and os.path.getsize(f'dist/{path}') > 20000,
+        f'project screenshot exists and is not empty: dist/{path}',
+    )
 
 if errors:
     print(f'\n{len(errors)} check(s) failed.')

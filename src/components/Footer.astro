@@ -1,23 +1,59 @@
 ---
 import { site } from '../data/site'
+import Icon from './Icon.astro'
+
+const socials = [
+  { label: 'GitHub', href: site.github, icon: 'github' },
+  { label: 'LinkedIn', href: site.linkedin, icon: 'linkedin' },
+  { label: 'Email', href: `mailto:${site.email}`, icon: 'mail' },
+] as const
 ---
 
-<footer class="border-t border-line py-8">
-  <div class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-5 text-sm text-muted sm:flex-row sm:px-6 lg:px-8">
-    <p>© 2026 Imran Mazhar. All rights reserved.</p>
-    <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+<footer class="relative overflow-hidden border-t border-line pt-14">
+  <div class="mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-center gap-7">
       <a
-        href="https://github.com/ImranMZ/imranmz.github.io"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="transition-colors hover:text-accent"
+        href="#top"
+        class="group inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs font-medium text-muted transition-colors hover:border-accent-border hover:text-fg"
       >
-        Source
+        <Icon name="arrow-up" class="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
+        <span>Back to top</span>
       </a>
-      <span>Built with Astro &amp; Tailwind CSS</span>
-      <a href={site.github} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-accent">
-        GitHub
-      </a>
+
+      <p class="footer-wordmark select-none font-display" aria-hidden="true">Imran Mazhar</p>
+    </div>
+
+    <div
+      class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-line py-6 text-sm text-muted sm:flex-row"
+    >
+      <p>© 2026 Imran Mazhar. All rights reserved.</p>
+      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+        <a
+          href="https://github.com/ImranMZ/imranmz.github.io"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="transition-colors hover:text-accent"
+        >
+          Source
+        </a>
+        <span>Built with Astro &amp; Tailwind CSS</span>
+        <ul class="flex items-center gap-2.5">
+          {
+            socials.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  {...(item.icon !== 'mail' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-accent-border hover:text-fg"
+                  aria-label={item.label}
+                >
+                  <Icon name={item.icon} class="h-3.5 w-3.5" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
   </div>
 </footer>

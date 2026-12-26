@@ -7,21 +7,29 @@ const groups = [
     title: 'Experience',
     icon: 'briefcase',
     entries: experience,
-    tone: { dot: 'bg-accent', text: 'text-accent' },
+    line: 'var(--accent)',
+    dot: 'bg-accent timeline-dot',
+    text: 'text-accent',
+    card: 'timeline-card',
   },
   {
     title: 'Education',
     icon: 'graduation',
     entries: education,
-    tone: { dot: 'bg-info', text: 'text-info' },
+    line: 'var(--info)',
+    dot: 'bg-info timeline-dot timeline-dot-info',
+    text: 'text-info',
+    card: 'timeline-card timeline-card-info',
   },
 ] as const
 ---
 
-<section id="experience" class="scroll-mt-24 border-t border-line py-20 sm:py-28">
-  <div class="mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+<section id="experience" class="section-divider scroll-mt-24 py-20 sm:py-28">
+  <div class="relative mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+    <span class="section-ghost hidden md:block" aria-hidden="true">02</span>
+
     <div class="reveal max-w-2xl">
-      <p class="eyebrow">Background</p>
+      <p class="eyebrow"><span class="eyebrow-index">02</span>Background</p>
       <h2 class="section-title mt-4">Experience &amp; <em>education.</em></h2>
       <p class="mt-5 leading-relaxed text-muted">
         Where I've worked so far, alongside the degree I'm studying for.
@@ -33,22 +41,22 @@ const groups = [
         groups.map((group, groupIndex) => (
           <div class="reveal" style={`--reveal-delay: ${groupIndex * 100}ms`}>
             <div class="flex items-center gap-3">
-              <span class="icon-tile">
+              <span class={`icon-tile ${groupIndex === 1 ? 'icon-tile-info' : ''}`}>
                 <Icon name={group.icon} />
               </span>
               <h3 class="font-display text-3xl leading-none text-fg">{group.title}</h3>
             </div>
 
-            <ol class="relative mt-8 space-y-6 border-l border-line pl-6">
+            <ol class="timeline relative mt-8 space-y-6 pl-6" style={`--timeline-tone: ${group.line}`}>
               {group.entries.map((entry) => (
                 <li class="relative">
                   <span
-                    class={`absolute -left-[30px] top-6 h-3 w-3 rounded-full border-2 border-canvas ${group.tone.dot}`}
+                    class={`absolute -left-[30px] top-6 h-3 w-3 rounded-full border-2 border-canvas ${group.dot}`}
                     aria-hidden="true"
                   />
-                  <article class="card p-5 sm:p-6">
+                  <article class={`card card-hover ${group.card} p-5 sm:p-6`}>
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                      <p class={`text-sm font-medium ${group.tone.text}`}>{entry.dates}</p>
+                      <p class={`text-sm font-medium ${group.text}`}>{entry.dates}</p>
                       {entry.badge && (
                         <span class="rounded-full bg-accent-tint px-2.5 py-0.5 text-xs font-semibold text-accent">
                           {entry.badge}

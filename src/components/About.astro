@@ -4,13 +4,16 @@ import { highlights } from '../data/site'
 import Icon from './Icon.astro'
 
 const icons = ['graduation', 'briefcase', 'shield'] as const
+const tones = ['icon-tile-info', '', 'icon-tile-success'] as const
 ---
 
-<section id="about" class="scroll-mt-24 border-t border-line py-20 sm:py-28">
-  <div class="mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+<section id="about" class="section-divider scroll-mt-24 py-20 sm:py-28">
+  <div class="relative mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+    <span class="section-ghost hidden md:block" aria-hidden="true">01</span>
+
     <div class="grid grid-cols-1 gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
       <div class="reveal">
-        <p class="eyebrow">About</p>
+        <p class="eyebrow"><span class="eyebrow-index">01</span>About</p>
         <h2 class="section-title mt-4">Public service, <em>technical mind.</em></h2>
         <p class="mt-5 max-w-sm leading-relaxed text-muted">
           A look at the work I do today — and where I'm heading next.
@@ -25,8 +28,8 @@ const icons = ['graduation', 'briefcase', 'shield'] as const
         <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {
             highlights.map((item, index) => (
-              <article class="card flex h-full flex-col p-5">
-                <span class="icon-tile h-10 w-10 rounded-xl">
+              <article class="card card-hover flex h-full flex-col p-5">
+                <span class={`icon-tile h-10 w-10 rounded-xl ${tones[index]}`}>
                   <Icon name={icons[index]} class="h-[18px] w-[18px]" />
                 </span>
                 <h3 class="mt-4 text-sm font-semibold text-fg">{item.title}</h3>

@@ -25,12 +25,32 @@ const sizes = [
 ].filter(([label]) => !only || label === only)
 
 for (const [label, width, height] of sizes) {
-  const { data } = await withPage(url, { width, height, port: 9350 + width }, async ({ send, evaluate }) => {
-    // Freeze animations and reveal everything for a stable full-page capture.
-    await evaluate(`(() => {
+  // deviceScaleFactor stays at 1: a 2x full-page bitmap can exceed the
+  // compositor's texture limit and make Page.captureScreenshot hang.
+  const { data } = await withPage(url, { width, height, port: 9350 + Math.floor(Math.random() * 400), deviceScaleFactor: 1 }, async ({ send, evaluate }) => {
+    // Walk the page once so lazy-loaded screenshots decode, freeze animations,
+    // and reveal everything for a stable full-page capture.
+    await evaluate(`(async () => {
       const style = document.createElement('style')
-      style.textContent = '*,*::before,*::after{animation:none !important;transition:none !important}'
+      style.textContent = '*,*::before,*::after{animation:none !important;transition:none !important}html{scroll-behavior:auto !important}'
       document.head.appendChild(style)
+      const step = Math.max(window.innerHeight * 0.8, 400)
+      for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
+        window.scrollTo(0, y)
+        await new Promise((resolve) => setTimeout(resolve, 80))
+      }
+      await Promise.all(
+        Array.from(document.images, (img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise((resolve) => {
+                img.addEventListener('load', resolve, { once: true })
+                img.addEventListener('error', resolve, { once: true })
+              })
+        )
+      )
+      window.scrollTo(0, 0)
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'))
       ${theme ? `document.documentElement.dataset.theme = '${theme}'` : ''}
       return true

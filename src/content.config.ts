@@ -13,6 +13,8 @@ const projects = defineCollection({
     demo: httpsUrl.optional(),
     /** GitHub repository URL (shown when present). */
     repo: httpsUrl.optional(),
+    /** Screenshot shown on the project card (path under public/). */
+    image: z.string().optional(),
     order: z.number(),
     /** Draft projects stay in the repo but are hidden from the site until made live. */
     draft: z.boolean().default(false),

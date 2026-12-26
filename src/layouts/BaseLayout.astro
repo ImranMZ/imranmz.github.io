@@ -78,6 +78,14 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
   </head>
   <body class="min-h-screen bg-canvas font-sans text-fg antialiased">
     <a class="skip-link" href="#main">Skip to content</a>
+    <div
+      id="scroll-progress"
+      class="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-gradient-to-r from-accent-solid via-accent to-info"
+      style="transform: scaleX(0)"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="grain" aria-hidden="true"></div>
     <Header />
     <slot />
     <Footer />
@@ -149,13 +157,55 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
         reveals.forEach((el) => revealObserver.observe(el))
       }
 
-      // Active section highlighting, throttled with requestAnimationFrame.
+      // Spotlight cards: soft glow that follows a fine pointer.
+      const spotlights = Array.from(document.querySelectorAll('.spotlight')) as HTMLElement[]
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      if (spotlights.length && finePointer && !reduceMotion) {
+        spotlights.forEach((card) => {
+          let frame = 0
+          let localX = 0
+          let localY = 0
+          card.addEventListener('pointermove', (event) => {
+            const rect = card.getBoundingClientRect()
+            localX = event.clientX - rect.left
+            localY = event.clientY - rect.top
+            if (!frame) {
+              frame = window.requestAnimationFrame(() => {
+                frame = 0
+                card.style.setProperty('--mx', `${localX}px`)
+                card.style.setProperty('--my', `${localY}px`)
+              })
+            }
+          })
+          card.addEventListener('pointerleave', () => {
+            if (frame) {
+              window.cancelAnimationFrame(frame)
+              frame = 0
+            }
+            card.style.removeProperty('--mx')
+            card.style.removeProperty('--my')
+          })
+        })
+      }
+
+      // Header state, reading progress, and active section highlighting,
+      // throttled together with requestAnimationFrame.
+      const header = document.querySelector('.site-header') as HTMLElement | null
+      const progressBar = document.querySelector('#scroll-progress') as HTMLElement | null
       const navItems = Array.from(document.querySelectorAll('[data-section]'))
       const sections = Array.from(document.querySelectorAll('main section[id]'))
       let railFrame = 0
 
       function updateActiveSection() {
         railFrame = 0
+
+        const scrollTop = window.scrollY
+        const scrollable = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1)
+        if (progressBar) {
+          progressBar.style.transform = `scaleX(${Math.min(Math.max(scrollTop / scrollable, 0), 1)})`
+        }
+        if (header) header.classList.toggle('is-scrolled', scrollTop > 12)
+
         if (!sections.length) return
         let currentId = ''
         for (const section of sections) {

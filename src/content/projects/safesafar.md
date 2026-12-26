@@ -4,6 +4,7 @@ summary: A synthetic-first, bilingual safety and journey-awareness demo for Punj
 tags: [Next.js, React, TypeScript, Leaflet, Vercel]
 demo: https://safesafar-pk.vercel.app
 repo: https://github.com/ImranMZ/safesafar-pk
+image: /projects/safesafar.jpg
 order: 2
 ---
 

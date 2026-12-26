@@ -3,12 +3,12 @@ import { site } from '../data/site'
 import Icon from './Icon.astro'
 ---
 
-<section id="top" class="relative overflow-hidden pb-16 pt-28 sm:pb-24 sm:pt-36">
+<section id="top" class="relative overflow-hidden pb-24 pt-28 sm:pb-28 sm:pt-36">
   <div class="hero-grid pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
-  <div
-    class="pointer-events-none absolute -top-48 right-[-18%] z-0 h-[32rem] w-[32rem] rounded-full bg-accent-tint blur-3xl"
-    aria-hidden="true"
-  >
+  <div class="hero-aurora" aria-hidden="true">
+    <span class="aurora-blob aurora-blob-1"></span>
+    <span class="aurora-blob aurora-blob-2"></span>
+    <span class="aurora-blob aurora-blob-3"></span>
   </div>
 
   <div class="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
@@ -17,15 +17,25 @@ import Icon from './Icon.astro'
         <p
           class="reveal inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted"
         >
-          <span class="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="relative flex h-1.5 w-1.5" aria-hidden="true">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60"
+            ></span>
+            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-success"></span>
+          </span>
           IT Support · Front Desk Operations
         </p>
 
         <h1
-          class="reveal mt-6 font-display text-[clamp(3.75rem,10vw,6.75rem)] leading-[0.92] tracking-tight text-fg"
-          style="--reveal-delay: 60ms"
+          class="hero-title reveal mt-6 font-display text-[clamp(3.75rem,10vw,6.75rem)] leading-[0.92] tracking-tight text-fg"
         >
-          Imran <em class="italic text-accent">Mazhar</em>
+          <span class="word-mask">
+            <span class="word-inner" style="--word-delay: 80ms">Imran</span>
+          </span>{' '}
+          <span class="word-mask">
+            <span class="word-inner" style="--word-delay: 190ms">
+              <em class="italic text-accent">Mazhar</em>
+            </span>
+          </span>
         </h1>
 
         <p class="reveal mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl" style="--reveal-delay: 120ms">
@@ -34,12 +44,12 @@ import Icon from './Icon.astro'
         </p>
 
         <div class="reveal mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" style="--reveal-delay: 180ms">
-          <a href="#projects" class="btn btn-primary">
+          <a href="#projects" class="btn btn-primary group">
             <span>See my work</span>
-            <Icon name="arrow-right" class="h-4 w-4" />
+            <Icon name="arrow-right" class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </a>
-          <a href={site.resume} download class="btn btn-secondary">
-            <Icon name="download" class="h-4 w-4" />
+          <a href={site.resume} download class="btn btn-secondary group">
+            <Icon name="download" class="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" />
             <span>Download CV</span>
           </a>
         </div>
@@ -76,59 +86,70 @@ import Icon from './Icon.astro'
         </ul>
       </div>
 
-      <aside class="card reveal relative overflow-hidden p-6 sm:p-7" style="--reveal-delay: 160ms" aria-label="Quick overview">
+      <aside
+        class="card spotlight reveal relative overflow-hidden p-6 sm:p-7"
+        style="--reveal-delay: 160ms"
+        aria-label="Quick overview"
+      >
         <div
-          class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent-solid via-accent to-info"
+          class="absolute inset-x-0 top-0 z-[1] h-1 bg-gradient-to-r from-accent-solid via-accent to-info"
           aria-hidden="true"
         >
         </div>
 
-        <h2 class="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-faint">At a glance</h2>
+        <div class="relative z-[2]">
+          <h2 class="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-faint">At a glance</h2>
 
-        <dl class="mt-6 space-y-6">
-          <div class="flex items-start gap-4">
-            <span class="icon-tile h-10 w-10 rounded-xl">
-              <Icon name="briefcase" class="h-[18px] w-[18px]" />
-            </span>
-            <div>
-              <dt class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Current role</dt>
-              <dd class="mt-1 text-sm font-semibold text-fg">Public Service Assistant — Front Desk</dd>
-              <dd class="mt-0.5 text-sm text-muted">Punjab Police · Since Nov 2023</dd>
+          <dl class="mt-6 space-y-6">
+            <div class="flex items-start gap-4">
+              <span class="icon-tile h-10 w-10 rounded-xl">
+                <Icon name="briefcase" class="h-[18px] w-[18px]" />
+              </span>
+              <div>
+                <dt class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Current role</dt>
+                <dd class="mt-1 text-sm font-semibold text-fg">Public Service Assistant — Front Desk</dd>
+                <dd class="mt-0.5 text-sm text-muted">Punjab Police · Since Nov 2023</dd>
+              </div>
             </div>
-          </div>
 
-          <div class="flex items-start gap-4">
-            <span class="icon-tile h-10 w-10 rounded-xl">
-              <Icon name="graduation" class="h-[18px] w-[18px]" />
-            </span>
-            <div>
-              <dt class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Education</dt>
-              <dd class="mt-1 text-sm font-semibold text-fg">B.S. Computer Science</dd>
-              <dd class="mt-0.5 text-sm text-muted">Multan University of Science and Technology · Expected 2028</dd>
+            <div class="flex items-start gap-4">
+              <span class="icon-tile icon-tile-info h-10 w-10 rounded-xl">
+                <Icon name="graduation" class="h-[18px] w-[18px]" />
+              </span>
+              <div>
+                <dt class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Education</dt>
+                <dd class="mt-1 text-sm font-semibold text-fg">B.S. Computer Science</dd>
+                <dd class="mt-0.5 text-sm text-muted">Multan University of Science and Technology · Expected 2028</dd>
+              </div>
             </div>
-          </div>
 
-          <div class="flex items-start gap-4">
-            <span class="icon-tile h-10 w-10 rounded-xl">
-              <Icon name="shield" class="h-[18px] w-[18px]" />
-            </span>
-            <div>
-              <dt class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Currently focused on</dt>
-              <dd class="mt-1 text-sm text-muted">Cybersecurity fundamentals, networking, databases, and automation</dd>
+            <div class="flex items-start gap-4">
+              <span class="icon-tile icon-tile-success h-10 w-10 rounded-xl">
+                <Icon name="shield" class="h-[18px] w-[18px]" />
+              </span>
+              <div>
+                <dt class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Currently focused on</dt>
+                <dd class="mt-1 text-sm text-muted">Cybersecurity fundamentals, networking, databases, and automation</dd>
+              </div>
             </div>
-          </div>
 
-          <div class="flex items-start gap-4 border-t border-line pt-5">
-            <span class="icon-tile h-10 w-10 rounded-xl">
-              <Icon name="pin" class="h-[18px] w-[18px]" />
-            </span>
-            <div>
-              <dt class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Based in</dt>
-              <dd class="mt-1 text-sm font-medium text-fg">Muzaffargarh, Punjab, Pakistan</dd>
+            <div class="flex items-start gap-4 border-t border-line pt-5">
+              <span class="icon-tile h-10 w-10 rounded-xl">
+                <Icon name="pin" class="h-[18px] w-[18px]" />
+              </span>
+              <div>
+                <dt class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Based in</dt>
+                <dd class="mt-1 text-sm font-medium text-fg">Muzaffargarh, Punjab, Pakistan</dd>
+              </div>
             </div>
-          </div>
-        </dl>
+          </dl>
+        </div>
       </aside>
     </div>
   </div>
+
+  <a href="#about" class="scroll-cue" aria-label="Scroll to the About section">
+    <span>Scroll</span>
+    <span class="scroll-cue-line" aria-hidden="true"></span>
+  </a>
 </section>

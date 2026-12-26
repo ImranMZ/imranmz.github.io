@@ -10,7 +10,8 @@ Live at **https://imranmz.github.io/**.
 - [Tailwind CSS 4](https://tailwindcss.com) via `@tailwindcss/vite`
 - Self-hosted fonts (`@fontsource-variable/inter`, `@fontsource/instrument-serif`)
 - Dark-first theme with a light mode toggle (persisted in `localStorage`, respects `prefers-color-scheme`)
-- No UI framework; small progressive-enhancement script for theme, mobile menu, scroll-spy, reveal, form, and copy-to-clipboard
+- No UI framework; small progressive-enhancement script for theme, mobile menu, scroll-spy, reading progress, spotlight glow, reveal, form, and copy-to-clipboard
+- Motion is CSS-only (aurora hero blobs, mask-reveal headline, timeline draw-in, skills marquee, scroll cue, film grain) and fully disabled under `prefers-reduced-motion`; content stays visible without JavaScript
 
 ## Getting started
 
@@ -30,6 +31,7 @@ npm run check:seo
 ```text
 .github/workflows/deploy.yml   Build, check, and deploy to GitHub Pages on push to main
 public/                        Static assets (resume PDF, og-image, favicon, robots, manifest)
+public/projects/               Screenshots shown on the project showcase cards
 src/
   components/                  Header, Hero, About, ExperienceEducation, Skills,
                                Projects, Certifications, Contact, Footer, Icon
@@ -64,16 +66,19 @@ summary: One or two sentences shown on the card.
 tags: [Next.js, TypeScript, Vercel]
 demo: https://project.vercel.app   # optional; live deployment
 repo: https://github.com/ImranMZ/project
+image: /projects/project.jpg       # optional; screenshot under public/projects/
 order: 4
 draft: false                        # true = kept in the repo but hidden from the site
 ---
 ```
 
+Project cards render in two columns with a browser-style frame. When `image` is set the screenshot fills a 16:10 preview and zooms slightly on hover; without it, a gradient monogram is shown. Use a 1280×800 JPEG for best results.
+
 ### Project visibility policy
 
 Only projects that are live (working deployment, e.g. Vercel, and a GitHub repository) are shown. Projects still in development stay in `src/content/projects/` with `draft: true`; once a project is deployed, add `demo`/`repo` and set `draft: false` (or remove the field).
 
-Currently visible: **Virtual Museum**, **SafeSafar**, **SafePath Pakistan**. Hidden drafts: MUST Portal Redesign, Web Counter Monitor, JobHive AI, Student Record System.
+Currently visible: **Virtual Museum**, **SafeSafar**. Hidden drafts: MUST Portal Redesign, Web Counter Monitor, JobHive AI, Student Record System. SafePath Pakistan was removed from the site, and `scripts/check-seo.py` fails the build if it reappears.
 
 ## Deployment
 

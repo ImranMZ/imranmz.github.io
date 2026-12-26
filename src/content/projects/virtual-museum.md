@@ -4,6 +4,7 @@ summary: A free, self-guided browser museum with four galleries, 40 exhibits, En
 tags: [Phaser 3, GSAP, JavaScript, Vercel]
 demo: https://virtual-museum-pk.vercel.app
 repo: https://github.com/ImranMZ/Virtual-Museum-PK
+image: /projects/virtual-museum.jpg
 order: 1
 ---
 

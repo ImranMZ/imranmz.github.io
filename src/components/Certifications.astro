@@ -2,12 +2,21 @@
 import { getCollection } from 'astro:content'
 
 const certs = (await getCollection('certs')).sort((a, b) => a.data.order - b.data.order)
+
+const issuerStyles: Record<string, { tone: string; mono: string }> = {
+  Cisco: { tone: 'issuer-cisco', mono: 'C' },
+  'Google Cloud Skills Boost': { tone: 'issuer-google', mono: 'G' },
+  Anthropic: { tone: 'issuer-anthropic', mono: 'A' },
+}
+const fallbackIssuer = (org: string) => ({ tone: 'issuer-anthropic', mono: org.charAt(0) })
 ---
 
-<section id="certifications" class="scroll-mt-24 border-t border-line py-20 sm:py-28">
-  <div class="mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+<section id="certifications" class="section-divider scroll-mt-24 py-20 sm:py-28">
+  <div class="relative mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+    <span class="section-ghost hidden md:block" aria-hidden="true">05</span>
+
     <div class="reveal max-w-2xl">
-      <p class="eyebrow">Certifications</p>
+      <p class="eyebrow"><span class="eyebrow-index">05</span>Certifications</p>
       <h2 class="section-title mt-4">Credentials &amp; <em>continued learning.</em></h2>
       <p class="mt-5 leading-relaxed text-muted">
         Formal courses and certifications that back up what I'm learning.
@@ -16,18 +25,26 @@ const certs = (await getCollection('certs')).sort((a, b) => a.data.order - b.dat
 
     <ul class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2">
       {
-        certs.map((cert, index) => (
-          <li class="card reveal flex items-start gap-4 p-5 sm:p-6" style={`--reveal-delay: ${index * 60}ms`}>
-            <span class="pt-0.5 font-mono text-xs text-faint">{String(index + 1).padStart(2, '0')}</span>
-            <div class="min-w-0 flex-1">
-              <h3 class="font-semibold leading-snug text-fg">{cert.data.name}</h3>
-              <p class="mt-1 text-sm text-muted">{cert.data.org}</p>
-            </div>
-            <span class="shrink-0 rounded-full border border-line bg-canvas/60 px-2.5 py-1 font-mono text-[0.68rem] text-faint">
-              {cert.data.date}
-            </span>
-          </li>
-        ))
+        certs.map((cert, index) => {
+          const issuer = issuerStyles[cert.data.org] ?? fallbackIssuer(cert.data.org)
+          return (
+            <li
+              class="card card-hover reveal flex items-center gap-4 p-5 sm:p-6"
+              style={`--reveal-delay: ${index * 60}ms`}
+            >
+              <span class={`issuer-badge ${issuer.tone}`} aria-hidden="true">
+                {issuer.mono}
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <p class="text-xs font-medium uppercase tracking-[0.12em] text-faint">{cert.data.org}</p>
+                  <span class="font-mono text-[0.68rem] tracking-wide text-faint">{cert.data.date}</span>
+                </div>
+                <h3 class="mt-1.5 text-base font-semibold leading-snug text-fg">{cert.data.name}</h3>
+              </div>
+            </li>
+          )
+        })
       }
     </ul>
   </div>
