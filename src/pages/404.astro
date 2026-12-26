@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Page not found — Imran Mazhar"
+  description="The page you were looking for could not be found."
+  noindex
+>
+  <main id="main" class="flex min-h-[80vh] items-center justify-center px-5 pb-20 pt-32 text-center sm:px-6">
+    <div class="max-w-lg">
+      <p class="eyebrow justify-center">Error 404</p>
+      <h1 class="section-title mt-5">This page <em>isn't here.</em></h1>
+      <p class="mt-5 leading-relaxed text-muted">
+        The link may be broken, or the page may have moved. Head back to the homepage to keep
+        browsing.
+      </p>
+      <a href="/" class="btn btn-primary mt-8">
+        Back to home
+      </a>
+    </div>
+  </main>
+</BaseLayout>

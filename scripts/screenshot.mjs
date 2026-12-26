@@ -13,6 +13,7 @@ import { withPage } from './cdp.mjs'
 const url = process.argv[2] || 'http://localhost:4321/'
 const outDir = process.argv[3] || join(tmpdir(), 'opencode', 'shots')
 const only = process.argv[4]
+const theme = process.argv[5] || process.env.THEME || ''
 
 mkdirSync(outDir, { recursive: true })
 
@@ -25,14 +26,13 @@ const sizes = [
 
 for (const [label, width, height] of sizes) {
   const { data } = await withPage(url, { width, height, port: 9350 + width }, async ({ send, evaluate }) => {
-    // Freeze animations: the looping orbs keep the compositor busy, and
-    // captureScreenshot waits for a settled frame — without this, tall pages
-    // never resolve and the capture hangs.
+    // Freeze animations and reveal everything for a stable full-page capture.
     await evaluate(`(() => {
       const style = document.createElement('style')
       style.textContent = '*,*::before,*::after{animation:none !important;transition:none !important}'
       document.head.appendChild(style)
-      document.querySelectorAll('.scroll-reveal').forEach((el) => el.classList.add('visible'))
+      document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'))
+      ${theme ? `document.documentElement.dataset.theme = '${theme}'` : ''}
       return true
     })()`)
     const metrics = await send('Page.getLayoutMetrics')
@@ -44,7 +44,7 @@ for (const [label, width, height] of sizes) {
     })
     return shot.result
   })
-  const file = join(outDir, `${label}.png`)
+  const file = join(outDir, `${label}${theme ? `-${theme}` : ''}.png`)
   writeFileSync(file, Buffer.from(data, 'base64'))
   console.log(`${label} -> ${file}`)
 }

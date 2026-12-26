@@ -5,7 +5,7 @@ import { writeFileSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { withPage } from './cdp.mjs'
 
-const [url, selector, outFile, w = '390', h = '844'] = process.argv.slice(2)
+const [url, selector, outFile, w = '390', h = '844', theme = ''] = process.argv.slice(2)
 const width = Number(w)
 const height = Number(h)
 
@@ -18,7 +18,8 @@ const { data } = await withPage(url, { width, height, port: 9400 + Math.floor(Ma
     style.textContent =
       '*,*::before,*::after{animation:none !important;transition:none !important}html{scroll-behavior:auto !important}'
     document.head.appendChild(style)
-    document.querySelectorAll('.scroll-reveal').forEach((el) => el.classList.add('visible'))
+    document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'))
+    ${theme ? `document.documentElement.dataset.theme = '${theme}'` : ''}
     return true
   })()`)
 

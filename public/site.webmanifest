@@ -1,0 +1,17 @@
+{
+  "name": "Imran Mazhar — Portfolio",
+  "short_name": "Imran Mazhar",
+  "description": "Portfolio of Imran Mazhar — IT Support & Front Desk Operations, B.S. Computer Science student.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#090c11",
+  "theme_color": "#090c11",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

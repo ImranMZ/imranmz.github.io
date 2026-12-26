@@ -66,7 +66,7 @@ const r = await withPage(url, { width, height, port: 9600 + Math.floor(Math.rand
       }
     }
 
-    const heroBits = [...document.querySelectorAll('#hero h1, #hero p')].map((el) => ({
+    const heroBits = [...document.querySelectorAll('#top h1, #top p')].map((el) => ({
       el: el.tagName.toLowerCase() + '.' + (el.className || '').toString().split(/\\s+/).slice(0, 2).join('.'),
       ...textWidth(el),
     }))

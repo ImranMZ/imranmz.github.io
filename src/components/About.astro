@@ -1,0 +1,44 @@
+---
+import AboutContent from '../content/about.md'
+import { highlights } from '../data/site'
+import Icon from './Icon.astro'
+
+const icons = ['graduation', 'briefcase', 'shield'] as const
+---
+
+<section id="about" class="scroll-mt-24 border-t border-line py-20 sm:py-28">
+  <div class="mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+      <div class="reveal">
+        <p class="eyebrow">About</p>
+        <h2 class="section-title mt-4">Public service, <em>technical mind.</em></h2>
+        <p class="mt-5 max-w-sm leading-relaxed text-muted">
+          A look at the work I do today — and where I'm heading next.
+        </p>
+      </div>
+
+      <div class="reveal" style="--reveal-delay: 100ms">
+        <div class="prose-about text-base leading-relaxed text-muted sm:text-lg">
+          <AboutContent />
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {
+            highlights.map((item, index) => (
+              <article class="card flex h-full flex-col p-5">
+                <span class="icon-tile h-10 w-10 rounded-xl">
+                  <Icon name={icons[index]} class="h-[18px] w-[18px]" />
+                </span>
+                <h3 class="mt-4 text-sm font-semibold text-fg">{item.title}</h3>
+                {item.lines.map((line) => (
+                  <p class="mt-1 text-sm leading-relaxed text-muted">{line}</p>
+                ))}
+                <p class="mt-3 text-xs font-medium text-accent">{item.meta}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

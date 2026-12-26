@@ -1,0 +1,134 @@
+---
+import { site } from '../data/site'
+import Icon from './Icon.astro'
+---
+
+<section id="top" class="relative overflow-hidden pb-16 pt-28 sm:pb-24 sm:pt-36">
+  <div class="hero-grid pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute -top-48 right-[-18%] z-0 h-[32rem] w-[32rem] rounded-full bg-accent-tint blur-3xl"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+      <div>
+        <p
+          class="reveal inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          IT Support · Front Desk Operations
+        </p>
+
+        <h1
+          class="reveal mt-6 font-display text-[clamp(3.75rem,10vw,6.75rem)] leading-[0.92] tracking-tight text-fg"
+          style="--reveal-delay: 60ms"
+        >
+          Imran <em class="italic text-accent">Mazhar</em>
+        </h1>
+
+        <p class="reveal mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl" style="--reveal-delay: 120ms">
+          Public Service Assistant at Punjab Police and B.S. Computer Science student at MultanUST —
+          building a foundation in cybersecurity, networking, and automation.
+        </p>
+
+        <div class="reveal mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" style="--reveal-delay: 180ms">
+          <a href="#projects" class="btn btn-primary">
+            <span>See my work</span>
+            <Icon name="arrow-right" class="h-4 w-4" />
+          </a>
+          <a href={site.resume} download class="btn btn-secondary">
+            <Icon name="download" class="h-4 w-4" />
+            <span>Download CV</span>
+          </a>
+        </div>
+
+        <ul class="reveal mt-9 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted" style="--reveal-delay: 240ms">
+          <li>
+            <a
+              href={site.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 transition-colors hover:text-accent"
+            >
+              <Icon name="github" class="h-4 w-4" />
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a
+              href={site.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 transition-colors hover:text-accent"
+            >
+              <Icon name="linkedin" class="h-4 w-4" />
+              LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${site.email}`} class="inline-flex items-center gap-2 transition-colors hover:text-accent">
+              <Icon name="mail" class="h-4 w-4" />
+              Email
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="card reveal relative overflow-hidden p-6 sm:p-7" style="--reveal-delay: 160ms" aria-label="Quick overview">
+        <div
+          class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent-solid via-accent to-info"
+          aria-hidden="true"
+        >
+        </div>
+
+        <h2 class="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-faint">At a glance</h2>
+
+        <dl class="mt-6 space-y-6">
+          <div class="flex items-start gap-4">
+            <span class="icon-tile h-10 w-10 rounded-xl">
+              <Icon name="briefcase" class="h-[18px] w-[18px]" />
+            </span>
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Current role</dt>
+              <dd class="mt-1 text-sm font-semibold text-fg">Public Service Assistant — Front Desk</dd>
+              <dd class="mt-0.5 text-sm text-muted">Punjab Police · Since Nov 2023</dd>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4">
+            <span class="icon-tile h-10 w-10 rounded-xl">
+              <Icon name="graduation" class="h-[18px] w-[18px]" />
+            </span>
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Education</dt>
+              <dd class="mt-1 text-sm font-semibold text-fg">B.S. Computer Science</dd>
+              <dd class="mt-0.5 text-sm text-muted">Multan University of Science and Technology · Expected 2028</dd>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4">
+            <span class="icon-tile h-10 w-10 rounded-xl">
+              <Icon name="shield" class="h-[18px] w-[18px]" />
+            </span>
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Currently focused on</dt>
+              <dd class="mt-1 text-sm text-muted">Cybersecurity fundamentals, networking, databases, and automation</dd>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 border-t border-line pt-5">
+            <span class="icon-tile h-10 w-10 rounded-xl">
+              <Icon name="pin" class="h-[18px] w-[18px]" />
+            </span>
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Based in</dt>
+              <dd class="mt-1 text-sm font-medium text-fg">Muzaffargarh, Punjab, Pakistan</dd>
+            </div>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</section>

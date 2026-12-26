@@ -2,16 +2,27 @@
   "name": "imran-portfolio",
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:seo": "python scripts/check-seo.py"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.3.6",
     "pdfkit": "^0.20.2",
     "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
   }
 }

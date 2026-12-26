@@ -1,0 +1,174 @@
+---
+import { site } from '../data/site'
+import Icon from './Icon.astro'
+
+const socials = [
+  {
+    label: 'WhatsApp',
+    value: 'Chat directly',
+    href: site.whatsapp,
+    icon: 'whatsapp',
+    external: true,
+  },
+  {
+    label: 'Phone',
+    value: site.phone,
+    href: site.phoneHref,
+    icon: 'phone',
+    external: false,
+  },
+  {
+    label: 'GitHub',
+    value: 'ImranMZ',
+    href: site.github,
+    icon: 'github',
+    external: true,
+  },
+  {
+    label: 'LinkedIn',
+    value: 'Imran Mazhar',
+    href: site.linkedin,
+    icon: 'linkedin',
+    external: true,
+  },
+] as const
+---
+
+<section id="contact" class="scroll-mt-24 border-t border-line py-20 sm:py-28">
+  <div class="mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
+    <div class="reveal max-w-2xl">
+      <p class="eyebrow">Contact</p>
+      <h2 class="section-title mt-4">Let's <em>connect.</em></h2>
+      <p class="mt-5 leading-relaxed text-muted">
+        Whether it's a role, a project, or a question — send a message or reach out directly.
+      </p>
+    </div>
+
+    <div class="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+      <form id="contact-form" class="card reveal min-w-0 p-6 sm:p-8">
+        <h3 class="text-lg font-semibold text-fg">Send a message</h3>
+        <p class="mt-1 text-sm text-muted">Fill this in and your email app will open with everything ready to send.</p>
+
+        <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="form-name" class="mb-1.5 block text-sm font-medium text-fg">Name</label>
+            <input
+              type="text"
+              id="form-name"
+              name="name"
+              autocomplete="name"
+              required
+              placeholder="Your name"
+              class="field"
+            />
+          </div>
+          <div>
+            <label for="form-email" class="mb-1.5 block text-sm font-medium text-fg">Email</label>
+            <input
+              type="email"
+              id="form-email"
+              name="email"
+              autocomplete="email"
+              required
+              placeholder="you@example.com"
+              class="field"
+            />
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label for="form-subject" class="mb-1.5 block text-sm font-medium text-fg">Subject</label>
+          <input
+            type="text"
+            id="form-subject"
+            name="subject"
+            placeholder="What's this about?"
+            class="field"
+          />
+        </div>
+
+        <div class="mt-4">
+          <label for="form-message" class="mb-1.5 block text-sm font-medium text-fg">Message</label>
+          <textarea
+            id="form-message"
+            name="message"
+            rows="5"
+            required
+            placeholder="Your message"
+            class="field min-h-32 resize-y"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-6 w-full">
+          <Icon name="send" class="h-4 w-4" />
+          <span>Open email app</span>
+        </button>
+
+        <p class="mt-3 text-xs leading-relaxed text-muted">
+          This opens your default email app with the message pre-filled — nothing is sent from this
+          page.
+        </p>
+
+        <p id="form-status" class="mt-3 text-sm font-medium text-success" role="status" aria-live="polite" hidden></p>
+      </form>
+
+      <div class="reveal min-w-0" style="--reveal-delay: 100ms">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="card flex flex-wrap items-center gap-x-4 gap-y-3 p-5 sm:col-span-2">
+            <span class="icon-tile h-10 w-10 rounded-xl">
+              <Icon name="mail" class="h-[18px] w-[18px]" />
+            </span>
+            <div class="min-w-0 flex-1 basis-44">
+              <p class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Email</p>
+              <a
+                href={`mailto:${site.email}`}
+                class="mt-1 block break-all text-sm font-semibold text-fg transition-colors hover:text-accent"
+              >
+                {site.email}
+              </a>
+            </div>
+            <button
+              id="copy-email"
+              type="button"
+              data-email={site.email}
+              class="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-canvas/60 px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent-border hover:text-fg"
+              aria-label="Copy email address"
+            >
+              <Icon name="copy" class="h-3.5 w-3.5" />
+              <span data-copy-label>Copy</span>
+            </button>
+          </div>
+
+          {
+            socials.map((item) => (
+              <a
+                href={item.href}
+                {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                class="card card-hover flex items-center gap-4 p-5"
+              >
+                <span class="icon-tile h-10 w-10 rounded-xl">
+                  <Icon name={item.icon} class="h-[18px] w-[18px]" />
+                </span>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium uppercase tracking-[0.12em] text-faint">{item.label}</p>
+                  <p class="mt-1 truncate text-sm font-semibold text-fg">{item.value}</p>
+                </div>
+              </a>
+            ))
+          }
+
+          <div class="card flex items-center gap-4 p-5 sm:col-span-2">
+            <span class="icon-tile h-10 w-10 rounded-xl">
+              <Icon name="pin" class="h-[18px] w-[18px]" />
+            </span>
+            <div>
+              <p class="text-xs font-medium uppercase tracking-[0.12em] text-faint">Location</p>
+              <p class="mt-1 text-sm font-semibold text-fg">{site.location}</p>
+            </div>
+          </div>
+        </div>
+
+        <p id="copy-status" class="mt-3 min-h-5 text-sm text-success" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
