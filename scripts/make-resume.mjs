@@ -1,17 +1,26 @@
 import PDFDocument from 'pdfkit'
 import { createWriteStream } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
+import { ROOT, displayUrl, hostOf, formatDate, loadResumeData } from './resume-data.mjs'
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const out = join(root, 'public', 'imran-mazhar-resume.pdf')
+const out = join(ROOT, 'public', 'imran-mazhar-resume.pdf')
+
+// ---------- content sources ----------
+// The CV is generated from the same data as the site (see scripts/resume-data.mjs):
+// src/data/site.ts for contact/experience/education/skills, and the Markdown
+// collections for live projects and certifications. Re-run `npm run resume`
+// after editing any of them.
+
+const { site, experience, education, skillGroups, liveProjects, certs } = loadResumeData()
+
+const degreeName = education[0]?.title?.replace(/^B\.S\.\s+/, 'B.S. in ') ?? 'B.S. Computer Science'
+const employer = experience[0]?.org?.split('·')[0]?.trim() ?? 'Punjab Police'
 
 // ---------- layout constants ----------
 const PAGE = { width: 595.28, height: 841.89 } // A4
 const MARGIN = 46
 const CONTENT_WIDTH = PAGE.width - MARGIN * 2
 const RIGHT_EDGE = PAGE.width - MARGIN
-const CONTENT_BOTTOM = PAGE.height - MARGIN
 const HEADER_HEIGHT = 104
 
 // ---------- palette ----------
@@ -27,11 +36,23 @@ const HEADER_LINE = 9.5
 const SECTION = 9
 const ENTRY_TITLE = 11
 const ENTRY_META = 9
+const LINK_SIZE = 8.4
 const BODY_SIZE = 9
 const LINE_GAP = 1.2
 
-const doc = new PDFDocument({ size: 'A4', margin: MARGIN, bufferPages: true })
-doc.pipe(createWriteStream(out))
+const doc = new PDFDocument({
+  size: 'A4',
+  margin: MARGIN,
+  bufferPages: true,
+  info: {
+    Title: `${site.name} — CV`,
+    Author: site.name,
+    Subject: 'Curriculum Vitae',
+    Keywords: 'IT support, front desk, computer science, portfolio',
+  },
+})
+const output = createWriteStream(out)
+doc.pipe(output)
 
 const DEBUG = process.env.DEBUG_LAYOUT === '1'
 function trace(label) {
@@ -100,20 +121,20 @@ doc.rect(0, HEADER_HEIGHT - 3, PAGE.width, 3).fill(ACCENT)
 
 const headTop = 24
 doc.font('Helvetica-Bold').fontSize(TITLE).fillColor('#ffffff')
-doc.text('IMRAN MAZHAR', MARGIN, headTop, { width: CONTENT_WIDTH, characterSpacing: 0.5 })
+doc.text(site.name.toUpperCase(), MARGIN, headTop, { width: CONTENT_WIDTH, characterSpacing: 0.5 })
 
 doc.font('Helvetica').fontSize(10).fillColor('#cbd5e1')
-doc.text('IT Support & Front Desk Operations  ·  B.S. Computer Science', MARGIN, headTop + 29, {
+doc.text(`IT Support & Front Desk Operations  ·  ${education[0]?.title ?? 'B.S. Computer Science'}`, MARGIN, headTop + 29, {
   width: CONTENT_WIDTH,
   lineBreak: false,
 })
 
 doc.font('Helvetica').fontSize(HEADER_LINE).fillColor('#94a3b8')
-doc.text('heyimran.pdf@gmail.com  ·  +92 321-1396227  ·  github.com/ImranMZ', MARGIN, headTop + 46, {
+doc.text(`${site.email}  ·  ${site.phone}  ·  ${displayUrl(site.github)}`, MARGIN, headTop + 46, {
   width: CONTENT_WIDTH,
   lineBreak: false,
 })
-doc.text('linkedin.com/in/imran-mazhar-a8a514407  ·  Muzaffargarh, Punjab, Pakistan', MARGIN, headTop + 59, {
+doc.text(`${displayUrl(site.linkedin)}  ·  ${site.location}`, MARGIN, headTop + 59, {
   width: CONTENT_WIDTH,
   lineBreak: false,
 })
@@ -124,7 +145,7 @@ trace('header')
 // ================= summary =================
 doc.font('Helvetica').fontSize(BODY_SIZE).fillColor(BODY)
 doc.text(
-  'Public Service Assistant in a Punjab Police IT environment since 2023, pairing front desk and IT support duties with a full-time B.S. in Computer Science. Currently focused on cybersecurity fundamentals, networking, and databases.',
+  `Public Service Assistant in a ${employer} IT environment since 2023, pairing front desk and IT support duties with a full-time ${degreeName}. Currently focused on cybersecurity fundamentals, networking, databases, and automation.`,
   MARGIN,
   doc.y,
   { width: CONTENT_WIDTH, lineGap: LINE_GAP }
@@ -134,123 +155,128 @@ trace('summary')
 // ================= experience =================
 sectionTitle('Experience')
 
-entry({
-  title: 'Public Service Assistant — Front Desk Officer',
-  dates: 'Nov 2023 – Present',
-  org: 'Punjab Police · Part-time · Muzaffargarh',
-  bullets: [
-    'Front desk support for staff and visitors in an IT-enabled office',
-    'Data entry and maintenance of internal databases and records',
-    'Report preparation, verification, and processing for daily operations',
-    'Monitoring computer systems and escalating issues for timely resolution',
-    'Day-to-day IT operations and basic troubleshooting',
-  ],
-})
-
-entry({
-  title: 'Computer Operator',
-  dates: '2019 – 2023',
-  org: 'National News Agency · Muzaffargarh',
-  bullets: ['Data entry, document processing, and office computer support'],
-})
+for (const job of experience) {
+  entry({
+    title: job.title,
+    dates: job.dates,
+    org: job.org,
+    bullets: job.bullets ?? [],
+  })
+}
 trace('experience')
 
 // ================= education =================
 sectionTitle('Education')
 
-entry({
-  title: 'Bachelor of Computer Science (BSCS)',
-  dates: 'Nov 2024 – Nov 2028',
-  org: 'Multan University of Science and Technology · Expected 2028',
-  bullets: [
-    'Coursework: Programming Fundamentals, OOP, Data Structures, Database Systems',
-    'Member, Information and Computer Sciences Society; university coding competitions',
-    'Workshops in Python and web development',
-  ],
-})
-
-entry({
-  title: 'Intermediate in Computer Science',
-  dates: '2020 – 2022',
-  org: 'Govt. Graduate College',
+education.forEach((item, index) => {
+  const expectedYear = item.dates.match(/(\d{4})\s*$/)?.[1]
+  entry({
+    title: item.title,
+    dates: item.dates,
+    org: index === 0 && expectedYear ? `${item.org} · Expected ${expectedYear}` : item.org,
+    bullets: item.bullets ?? [],
+  })
 })
 trace('education')
 
-// ================= projects =================
+// ================= projects (live only) =================
 sectionTitle('Projects')
 
-const projects = [
-  ['MUST Portal Redesign', 'React · Vite · TypeScript', 'Three-console redesign of the MultanUST university portal for student, admin, and faculty workflows.'],
-  ['Web Counter Monitor', 'JavaScript · Chrome MV3', 'Chrome extension that watches a counter on any page and alerts the instant it changes.'],
-  ['JobHive AI', 'JavaScript · AI', 'AI job aggregator with smart matching, cover letters, interview coaching, and skill-gap analysis.'],
-  ['Student Record System', 'C++', 'Console semester project for student records, built on data structures and OOP fundamentals.'],
-]
-
-projects.forEach(([title, stack, description]) => {
+for (const project of liveProjects) {
   const y = doc.y
-  const stackWidth = CONTENT_WIDTH * 0.3
+  const tags = (project.tags ?? []).join(' · ')
+  const stackWidth = CONTENT_WIDTH * 0.44
   const titleWidth = CONTENT_WIDTH - stackWidth
 
   doc.font('Helvetica-Bold').fontSize(ENTRY_TITLE).fillColor(INK)
-  doc.text(title, MARGIN, y, { width: titleWidth, lineGap: 1 })
-
+  const titleOptions = { width: titleWidth, lineGap: 1 }
+  if (project.demo) titleOptions.link = project.demo
+  doc.text(project.title, MARGIN, y, titleOptions)
   const afterTitle = doc.y
-  doc.font('Helvetica').fontSize(ENTRY_META).fillColor(ACCENT)
-  doc.text(stack, MARGIN + titleWidth, y + 2.5, { width: stackWidth, align: 'right', lineBreak: false })
+
+  let metaSize = ENTRY_META
+  doc.font('Helvetica').fontSize(metaSize)
+  while (metaSize > 7.25 && doc.widthOfString(tags) > stackWidth) {
+    metaSize -= 0.25
+    doc.fontSize(metaSize)
+  }
+  doc.fillColor(ACCENT)
+  doc.text(tags, MARGIN + titleWidth, y + 2.6, { width: stackWidth, align: 'right', lineBreak: false })
 
   doc.y = afterTitle + 1
-  doc.font('Helvetica').fillColor(BODY)
-  doc.text(description, MARGIN, doc.y, { width: CONTENT_WIDTH, lineGap: LINE_GAP })
-  doc.moveDown(0.46)
-})
+  doc.font('Helvetica').fontSize(BODY_SIZE).fillColor(BODY)
+  doc.text(project.summary, MARGIN, doc.y, { width: CONTENT_WIDTH, lineGap: LINE_GAP })
+  let cursorY = doc.y + 1.5
+
+  const parts = []
+  if (project.demo) {
+    parts.push({ text: 'Live: ', color: MUTED }, { text: hostOf(project.demo), color: ACCENT, link: project.demo })
+  }
+  if (project.repo) {
+    if (parts.length) parts.push({ text: '  ·  ', color: MUTED })
+    parts.push(
+      { text: 'Source: ', color: MUTED },
+      { text: displayUrl(project.repo), color: ACCENT, link: project.repo }
+    )
+  }
+
+  let x = MARGIN
+  for (const part of parts) {
+    doc.font('Helvetica').fontSize(LINK_SIZE).fillColor(part.color)
+    const options = { lineBreak: false }
+    if (part.link) options.link = part.link
+    doc.text(part.text, x, cursorY, options)
+    x += doc.widthOfString(part.text)
+  }
+  if (parts.length) cursorY += 11.5
+
+  doc.x = MARGIN
+  doc.y = cursorY + 4.5
+}
 trace('projects')
 
 // ================= skills =================
 sectionTitle('Skills')
 
-const skillGroups = [
-  ['Languages', 'C, C++, JavaScript, Python'],
-  ['Frontend', 'React, Vite, TypeScript'],
-  ['Tools', 'Git, GitHub, VS Code, Microsoft Office, Chrome DevTools'],
-  ['Practices', 'IT support & troubleshooting, database systems, data entry & records, networking fundamentals'],
-]
+doc.font('Helvetica-Bold').fontSize(BODY_SIZE)
+const labelWidth = Math.max(...skillGroups.map((group) => doc.widthOfString(group.title))) + 12
 
-skillGroups.forEach(([label, items]) => {
+for (const group of skillGroups) {
   const y = doc.y
-  const labelWidth = 62
   doc.font('Helvetica-Bold').fontSize(BODY_SIZE).fillColor(INK)
-  doc.text(label, MARGIN, y, { width: labelWidth, lineBreak: false })
+  doc.text(group.title, MARGIN, y, { width: labelWidth, lineBreak: false })
   doc.font('Helvetica').fillColor(BODY)
-  doc.text(items, MARGIN + labelWidth + 6, y, { width: CONTENT_WIDTH - labelWidth - 6, lineGap: LINE_GAP })
+  doc.text(group.items.join(', '), MARGIN + labelWidth, y, {
+    width: CONTENT_WIDTH - labelWidth,
+    lineGap: LINE_GAP,
+  })
   doc.moveDown(0.3)
-})
+}
 trace('skills')
 
 // ================= certifications =================
 sectionTitle('Certifications')
 
-const certs = [
-  ['AI Fluency Framework & Foundations', 'Anthropic', 'Aug 2026'],
-  ['Generative AI Skill', 'Google Cloud Skills Boost', 'May 2024'],
-  ['Networking Essentials', 'Cisco', 'Dec 2022'],
-  ['Cybersecurity Essentials', 'Cisco', 'Oct 2022'],
-]
+const dateWidth = 52
+const orgWidth = 150
 
-certs.forEach(([name, org, date]) => {
+for (const cert of certs) {
   const y = doc.y
-  const dateWidth = 52
-  const orgWidth = 150
   doc.font('Helvetica-Bold').fontSize(BODY_SIZE).fillColor(INK)
-  doc.text(name, MARGIN, y, { width: CONTENT_WIDTH - dateWidth - orgWidth - 12, lineBreak: false })
+  doc.text(cert.name, MARGIN, y, { width: CONTENT_WIDTH - dateWidth - orgWidth - 12, lineBreak: false })
   doc.font('Helvetica').fillColor(MUTED)
-  doc.text(org, MARGIN + CONTENT_WIDTH - dateWidth - orgWidth, y, {
+  doc.text(cert.org, MARGIN + CONTENT_WIDTH - dateWidth - orgWidth, y, {
     width: orgWidth,
     align: 'right',
     lineBreak: false,
   })
-  doc.text(date, MARGIN + CONTENT_WIDTH - dateWidth, y, { width: dateWidth, align: 'right', lineBreak: false })
+  doc.text(formatDate(cert.date), MARGIN + CONTENT_WIDTH - dateWidth, y, {
+    width: dateWidth,
+    align: 'right',
+    lineBreak: false,
+  })
   doc.moveDown(0.3)
-})
+}
 trace('certs')
 
 // ================= footer =================
@@ -262,7 +288,7 @@ for (let i = range.start; i < range.start + range.count; i += 1) {
   doc.switchToPage(i)
   doc.page.margins.bottom = 0
   doc.font('Helvetica').fontSize(7.5).fillColor(MUTED)
-  doc.text('imranmz.github.io', MARGIN, PAGE.height - 30, { width: CONTENT_WIDTH / 2, lineBreak: false })
+  doc.text(displayUrl(site.url), MARGIN, PAGE.height - 30, { width: CONTENT_WIDTH / 2, lineBreak: false })
   doc.text(`Page ${i + range.start + 1} of ${range.count}`, MARGIN + CONTENT_WIDTH / 2, PAGE.height - 30, {
     width: CONTENT_WIDTH / 2,
     align: 'right',
@@ -272,7 +298,7 @@ for (let i = range.start; i < range.start + range.count; i += 1) {
 }
 
 const pages = range.count
-doc.on('finish', () => {
+output.on('finish', () => {
   console.log(`wrote ${out} — ${pages} page${pages === 1 ? '' : 's'}`)
   if (pages > 1) {
     console.warn('WARNING: CV spills onto a second page — trim content or spacing.')

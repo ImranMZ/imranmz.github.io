@@ -3,14 +3,16 @@
   "version": "1.0.0",
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "check:seo": "python scripts/check-seo.py"
+    "check:seo": "python scripts/check-seo.py",
+    "check:resume": "python scripts/check-resume.py",
+    "resume": "node scripts/make-resume.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

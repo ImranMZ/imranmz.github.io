@@ -44,6 +44,9 @@ jobs:
       - name: SEO and content sanity checks
         run: python scripts/check-seo.py
 
+      - name: Resume sanity checks
+        run: python scripts/check-resume.py dist/imran-mazhar-resume.pdf
+
       - name: Configure Pages
         uses: actions/configure-pages@v6
 
