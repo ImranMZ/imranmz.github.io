@@ -92,7 +92,7 @@ After changing any of those files, run `npm run resume` to regenerate the one-pa
 
 Only projects that are live (working deployment, e.g. Vercel, and a GitHub repository) are shown. Projects still in development stay in `src/content/projects/` with `draft: true`; once a project is deployed, add `demo`/`repo` and set `draft: false` (or remove the field).
 
-Currently visible: **Virtual Museum**, **SafeSafar**. Hidden drafts: MUST Portal Redesign, Web Counter Monitor, JobHive AI, Student Record System. The CV lists only live projects too. SafePath Pakistan was removed from the site, and both `scripts/check-seo.py` (HTML) and `scripts/check-resume.py` (CV PDF) fail the build if it reappears.
+Currently visible: **Virtual Museum**, **SafeSafar**, **Kinetic Lyrics**. Hidden drafts: MUST Portal Redesign, Web Counter Monitor, JobHive AI, Student Record System. The CV lists only live projects too. SafePath Pakistan was removed from the site, and both `scripts/check-seo.py` (HTML) and `scripts/check-resume.py` (CV PDF) fail the build if it reappears.
 
 ## Deployment
 

@@ -63,7 +63,7 @@ check(bool(wa), f'WhatsApp link is present ({wa.group(1) if wa else "MISSING"})'
 check('https://www.linkedin.com/in/imran-mazhar-a8a514407' in html, 'LinkedIn link is visible on the page')
 check('mailto:heyimran.pdf@gmail.com' in html, 'email link is present')
 
-visible_projects = ['Virtual Museum', 'SafeSafar']
+visible_projects = ['Virtual Museum', 'SafeSafar', 'Kinetic Lyrics']
 hidden_projects = [
     'SafePath Pakistan',
     'MUST Portal Redesign',
@@ -79,10 +79,21 @@ for name in hidden_projects:
 
 check('safepath' not in html.lower(), 'no lingering SafePath links or references')
 
-for url in ['https://virtual-museum-pk.vercel.app', 'https://safesafar-pk.vercel.app']:
+for url in [
+    'https://virtual-museum-pk.vercel.app',
+    'https://safesafar-pk.vercel.app',
+    'https://imranmz.github.io/lyricvibe/',
+]:
     check(f'href="{url}"' in html, f'live demo link present: {url}')
 
-for shot in ['/projects/virtual-museum.jpg', '/projects/safesafar.jpg']:
+for repo in ['https://github.com/ImranMZ/lyricvibe']:
+    check(f'href="{repo}"' in html, f'project source link present: {repo}')
+
+for shot in [
+    '/projects/virtual-museum.jpg',
+    '/projects/safesafar.jpg',
+    '/projects/kinetic-lyrics.jpg',
+]:
     check(f'src="{shot}"' in html, f'project screenshot referenced: {shot}')
     path = shot.lstrip('/')
     check(
